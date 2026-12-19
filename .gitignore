@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local/tooling noise
+supabase/.temp/
+*.log
+logurl.tmp
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
