@@ -125,13 +125,28 @@ UrbanPL/
 ---
 
 ## Pending / To Do
-- ⏳ Enroll in Apple Developer Program ($99/yr) → developer.apple.com
-- ⏳ Run EAS iOS build: `eas build --platform ios --profile preview`
-- ⏳ Test end-to-end on phone (home WiFi: `npx expo start --lan`)
-- ⏳ App Store screenshots
-- ⏳ App Store Connect listing (description, keywords, category)
+_Last reviewed: 2026-12-22. The app is live on the App Store (approved Aug 2026)._
+
+**Security — fix before the next release**
+- ✅ Removed the `000000` OTP bypass (2026-12-22); referee sign-up now uses an email code like player sign-up instead of Twilio SMS. Ships with the next App Store build — the live build still accepts `000000` until then.
+- ⏳ Move OTP checking server-side. The code is generated and compared in the app (`generatedOtp`), so it can be bypassed by a modified client.
+
+**App**
+- ⏳ Decide on `SummerSeriesModal`: it was disabled for App Store review (`FeedScreen.js`). Re-enable with new content, or delete it now the summer series is over.
+- ⏳ Test the live app end to end after the Supabase restore (sign-up, join a paid game with Apple Pay, match report).
+- ⏳ Run `eas login` on the new PC before the next build (`eas build --platform ios --profile production`, then `eas submit --platform ios --latest`).
+
+**Ops**
+- ⏳ Keep Supabase awake: free projects pause after ~1 week idle (it was paused Aug–Dec 2026 and restored 2026-12-22). Dashboard account is the urbanpleague Gmail. Consider a paid plan or a scheduled ping once real users are on it.
+- ⏳ Take regular database exports: the free plan has no downloadable backups.
+- ⏳ Stop tracking `.claude/settings.local.json` in git (`git rm --cached`); it's in `.gitignore` but still committed.
+- ⏳ Update `APP_STORE_NOTES.txt` (root and `internal/`): its checklist and Netlify URL are out of date.
 
 ## Recently Completed
+- ✅ Launched on the App Store (Apple Developer enrolled, EAS production builds, screenshots, listing, review fixes)
+- ✅ Email OTP replaced phone OTP; Apple Pay enabled in the payment sheet
+- ✅ Tournament bracket system; Terms & Conditions with signature; Payment & Cancellation Policy modal
+- ✅ Dev moved off OneDrive to `C:\dev\UrbanPL` (OneDrive copy is a backup only)
 - ✅ Private referee-ids Supabase storage bucket (RLS: admin-read, referee-upload only)
 - ✅ Admin "View ID" button in Ref Payouts tab (60-min signed URL)
 - ✅ Auto team balancing via `apply_team_assignments` Supabase SECURITY DEFINER function

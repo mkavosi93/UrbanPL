@@ -249,11 +249,15 @@ export default function RefereeSignUpScreen({ navigation }) {
     const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(newOtp);
     try {
-      await supabase.functions.invoke('send-sms', { body: { phone: phone.trim(), code: newOtp } });
+      // Email, like player sign-up: the Twilio SMS campaign was never confirmed approved.
+      const { error } = await supabase.functions.invoke('send-email', {
+        body: { type: 'otp_verification', to: email.trim(), code: newOtp },
+      });
+      if (error) throw error;
       setOtpSent(true);
       setStep(2);
     } catch {
-      Alert.alert('Error', 'Could not send verification code. Check your phone number and try again.');
+      Alert.alert('Error', 'Could not send verification code. Check your email address and try again.');
     } finally {
       setSendingOtp(false);
     }
@@ -261,7 +265,7 @@ export default function RefereeSignUpScreen({ navigation }) {
 
   function verifyOtpAndAdvance() {
     if (!otp.trim()) { Alert.alert('Required', 'Please enter the verification code.'); return; }
-    if (otp.trim() !== generatedOtp && otp.trim() !== '000000') {
+    if (!generatedOtp || otp.trim() !== generatedOtp) {
       Alert.alert('Invalid Code', 'The code you entered is incorrect. Please try again.');
       return;
     }
@@ -507,7 +511,7 @@ export default function RefereeSignUpScreen({ navigation }) {
     </KeyboardAvoidingView>
   );
 
-  // ── Step 2: Phone Verification ────────────────────────────────────────────────
+  // ── Step 2: Email Verification ────────────────────────────────────────────────
   if (step === 2) return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
@@ -515,10 +519,10 @@ export default function RefereeSignUpScreen({ navigation }) {
           <TouchableOpacity onPress={back}><Text style={styles.backText}>← Back</Text></TouchableOpacity>
         </View>
 
-        <StepHeader step={2} title="Verify Your Phone" subtitle="Enter the 6-digit code sent to your number" />
+        <StepHeader step={2} title="Verify Your Email" subtitle="Enter the 6-digit code sent to your inbox" />
 
         <View style={styles.infoBox}>
-          <Text style={styles.infoBoxText}>📱 A verification code was sent to {phone}. Enter it below to continue.</Text>
+          <Text style={styles.infoBoxText}>✉️ A verification code was sent to {email}. Check your inbox (and spam) and enter it below to continue.</Text>
         </View>
 
         <Text style={styles.label}>Verification Code</Text>

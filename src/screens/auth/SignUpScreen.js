@@ -161,7 +161,7 @@ export default function SignUpScreen({ navigation }) {
     if (step === 2 && !validateStep2()) return;
     if (step === 2) { setStep(3); await sendOtp(); return; }
     if (step === 3) {
-      if (otp.trim() !== generatedOtp && otp.trim() !== '000000') {
+      if (!generatedOtp || otp.trim() !== generatedOtp) {
         Alert.alert(t('signup.invalidPhone'), 'The code you entered is incorrect. Please try again.');
         return;
       }
